@@ -1,56 +1,64 @@
-# Welcome to your Expo app 👋
+# Pocket Forecast (mobileforecast)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A small React Native weather app built with Expo and TypeScript. Search for a city, pick a match, and see current conditions plus a 7-day forecast. It uses the free [Open-Meteo](https://open-meteo.com/) APIs, so no API key is needed.
 
-## Get started
+I built it to get hands-on with mobile development after building the web version of the same idea ([React-Weather-Dashboard](https://github.com/hoomanv3xo/React-Weather-Dashboard)). The data layer was ported from that project; the navigation, screens, and touch UI are new.
 
-1. Install dependencies
+## Screenshots
 
-   ```bash
-   npm install
-   ```
+| Search | Forecast |
+|---|---|
+| ![Search screen](docs/search.png) | ![Forecast screen](docs/forecast.png) |
 
-2. Start the app
+## Features
 
-   ```bash
-   npx expo start
-   ```
+- City search against the Open-Meteo geocoding API (up to 5 matches, with region and country)
+- Current temperature, feels-like, humidity, wind, and conditions
+- 7-day forecast with daily high/low and a plain-language weather description
+- Celsius / Fahrenheit toggle
+- Loading states, "City not found" handling, and a retry button when a request fails
+- Handles the iPhone notch and status bar itself (safe-area insets)
 
-In the output, you'll find options to open the app in a
+## Tech
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- React Native + Expo (SDK 58), TypeScript
+- Expo Router (file-based navigation)
+- Open-Meteo geocoding and forecast APIs (`fetch`)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+  app/
+    _layout.tsx     # navigation stack
+    index.tsx       # search screen
+    forecast.tsx    # forecast screen
+  lib/
+    weather.ts      # API calls, types, weather-code descriptions
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+All network code lives in `src/lib/weather.ts`, separate from the screens.
 
-### Other setup steps
+## Run it locally
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+You need Node.js, the **Expo Go** app on your phone, and a free [Expo account](https://expo.dev) (SDK 58 asks you to be signed in).
 
-## Learn more
+```bash
+git clone https://github.com/hoomanv3xo/mobileforecast.git
+cd mobileforecast
+npm install
+npx expo login
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Scan the QR code with your phone's camera (or from Expo Go). Your phone and computer must be on the same Wi-Fi, and on iPhone you must allow Expo Go to use the local network.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Roadmap
 
-## Join the community
+- [ ] Save favorite cities on the device (AsyncStorage)
+- [ ] Hourly temperature view
+- [ ] Unit tests for the formatting helpers
 
-Join our community of developers creating universal apps.
+## Data
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Weather data by [Open-Meteo.com](https://open-meteo.com/).
