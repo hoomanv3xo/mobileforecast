@@ -18,6 +18,7 @@ I built it to get hands-on with mobile development after building the web versio
 - Celsius / Fahrenheit toggle
 - Loading states, "City not found" handling, and a retry button when a request fails
 - Handles the iPhone notch and status bar itself (safe-area insets)
+- Save favorite cities on the device (stored with AsyncStorage)
 
 ## Tech
 
@@ -55,7 +56,7 @@ Scan the QR code with your phone's camera (or from Expo Go). Your phone and comp
 
 ## Roadmap
 
-- [ ] Save favorite cities on the device (AsyncStorage)
+- [x] ...
 - [ ] Hourly temperature view
 - [ ] Unit tests for the formatting helpers
 
