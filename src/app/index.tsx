@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -8,20 +8,34 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { placeLabel, searchCities, type Place } from "../lib/weather";
+import { loadSavedCities, removeCity, type SavedCity } from "../lib/savedCities";
 
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[]>([]);
+  const [saved, setSaved] = useState<SavedCity[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Type a city and tap Search");
 
+  // Reload the saved list every time this screen comes into view
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadSavedCities().then((list) => {
+        if (active) setSaved(list);
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
   async function handleSearch() {
-    console.log("handleSearch pressed, query =", query);
     if (!query.trim()) {
       setStatus("Type a city first");
       return;
@@ -31,12 +45,10 @@ export default function SearchScreen() {
     setStatus("Searching for " + query.trim() + "...");
     try {
       const found = await searchCities(query);
-      console.log("search finished, results:", found.length);
       setResults(found);
       setStatus(found.length + " result(s) for " + query.trim());
       if (found.length === 0) setError("City not found");
     } catch (err) {
-      console.log("search failed:", err);
       setResults([]);
       setError(err instanceof Error ? err.message : "Something went wrong");
       setStatus("Search failed");
@@ -45,12 +57,15 @@ export default function SearchScreen() {
     }
   }
 
-  function openForecast(p: Place) {
-    console.log("opening forecast for", placeLabel(p), p.lat, p.lon);
+  function openForecast(name: string, lat: number, lon: number) {
     router.push({
       pathname: "/forecast",
-      params: { name: placeLabel(p), lat: String(p.lat), lon: String(p.lon) },
+      params: { name, lat: String(lat), lon: String(lon) },
     });
+  }
+
+  async function handleRemove(key: string) {
+    setSaved(await removeCity(key));
   }
 
   const header = (
@@ -77,6 +92,26 @@ export default function SearchScreen() {
     </View>
   );
 
+  const savedSection = (
+    <View style={styles.savedSection}>
+      <Text style={styles.sectionTitle}>Saved cities</Text>
+      {saved.length === 0 ? (
+        <Text style={styles.empty}>No saved cities yet. Open a forecast and tap Save city.</Text>
+      ) : (
+        saved.map((c) => (
+          <View key={c.key} style={styles.savedRow}>
+            <Pressable style={styles.savedMain} onPress={() => openForecast(c.name, c.lat, c.lon)}>
+              <Text style={styles.itemText}>{c.name}</Text>
+            </Pressable>
+            <Pressable onPress={() => handleRemove(c.key)} hitSlop={10}>
+              <Text style={styles.remove}>Remove</Text>
+            </Pressable>
+          </View>
+        ))
+      )}
+    </View>
+  );
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <FlatList
@@ -85,8 +120,12 @@ export default function SearchScreen() {
         data={results}
         keyExtractor={(p) => String(p.id)}
         ListHeaderComponent={header}
+        ListFooterComponent={savedSection}
         renderItem={({ item }) => (
-          <Pressable style={styles.item} onPress={() => openForecast(item)}>
+          <Pressable
+            style={styles.item}
+            onPress={() => openForecast(placeLabel(item), item.lat, item.lon)}
+          >
             <Text style={styles.itemText}>{placeLabel(item)}</Text>
           </Pressable>
         )}
@@ -127,4 +166,17 @@ const styles = StyleSheet.create({
     borderColor: "#ccc",
   },
   itemText: { fontSize: 16, color: "#000" },
+  savedSection: { marginTop: 28 },
+  sectionTitle: { fontSize: 20, fontWeight: "700", color: "#000", marginBottom: 6 },
+  empty: { color: "#555", paddingVertical: 8 },
+  savedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: "#ccc",
+  },
+  savedMain: { flex: 1, paddingRight: 12 },
+  remove: { color: "#b00020", fontWeight: "600" },
 });

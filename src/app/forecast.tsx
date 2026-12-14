@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { describeWeather, getForecast, type Forecast, type Unit } from "../lib/weather";
+import { cityKey, loadSavedCities, removeCity, saveCity } from "../lib/savedCities";
 
 export default function ForecastScreen() {
   const insets = useSafeAreaInsets();
@@ -12,6 +13,8 @@ export default function ForecastScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const key = cityKey(Number(lat), Number(lon));
 
   useEffect(() => {
     let cancelled = false;
@@ -35,6 +38,26 @@ export default function ForecastScreen() {
       cancelled = true;
     };
   }, [lat, lon, unit, attempt]);
+
+  useEffect(() => {
+    let active = true;
+    loadSavedCities().then((list) => {
+      if (active) setSaved(list.some((c) => c.key === key));
+    });
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  async function toggleSaved() {
+    if (saved) {
+      await removeCity(key);
+      setSaved(false);
+    } else {
+      await saveCity({ key, name: name ?? "Saved city", lat: Number(lat), lon: Number(lon) });
+      setSaved(true);
+    }
+  }
 
   const symbol = unit === "celsius" ? "°C" : "°F";
   const current = forecast?.current;
@@ -82,6 +105,12 @@ export default function ForecastScreen() {
           </View>
         )}
 
+        <Pressable style={saved ? styles.buttonOutline : styles.button} onPress={toggleSaved}>
+          <Text style={saved ? styles.buttonOutlineText : styles.buttonText}>
+            {saved ? "Remove from saved" : "Save city"}
+          </Text>
+        </Pressable>
+
         <Pressable
           style={styles.button}
           onPress={() => setUnit((u) => (u === "celsius" ? "fahrenheit" : "celsius"))}
@@ -120,6 +149,8 @@ const styles = StyleSheet.create({
   error: { color: "#b00020" },
   button: { backgroundColor: "#1f5c99", borderRadius: 8, paddingVertical: 10, alignItems: "center" },
   buttonText: { color: "#fff", fontWeight: "600" },
+  buttonOutline: { borderWidth: 1, borderColor: "#1f5c99", borderRadius: 8, paddingVertical: 10, alignItems: "center" },
+  buttonOutlineText: { color: "#1f5c99", fontWeight: "600" },
   dayRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: "#ccc" },
   dayName: { width: 50, fontWeight: "600", color: "#000" },
   dayDesc: { flex: 1, color: "#000" },
