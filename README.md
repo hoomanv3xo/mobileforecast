@@ -10,6 +10,9 @@ I built it to get hands-on with mobile development after building the web versio
 |---|---|
 | ![Search screen](docs/search.png) | ![Forecast screen](docs/forecast.png) |
 
+| Save1 | save2 |
+|---|---|
+| ![Save1 screen](docs/save1.png) | ![Save2 screen](docs/save2.png) |
 ## Features
 
 - City search against the Open-Meteo geocoding API (up to 5 matches, with region and country)
