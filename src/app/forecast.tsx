@@ -19,15 +19,12 @@ export default function ForecastScreen() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      console.log("loading forecast for", name, lat, lon, unit);
       setLoading(true);
       setError("");
       try {
         const data = await getForecast(Number(lat), Number(lon), unit);
-        console.log("forecast loaded");
         if (!cancelled) setForecast(data);
       } catch (err) {
-        console.log("forecast failed:", err);
         if (!cancelled) setError(err instanceof Error ? err.message : "Something went wrong");
       } finally {
         if (!cancelled) setLoading(false);
